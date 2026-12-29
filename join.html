@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Introduce yourself to SkillSwap and share the skills you can teach and want to learn.">
+    <title>Join SkillSwap | Start Sharing</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top site-navbar">
+    <div class="container">
+        <a class="navbar-brand brand-logo" href="index.html">
+            <span class="brand-icon"><i class="bi bi-arrow-left-right"></i></span>
+            Skill<span>Swap</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="skills.html">Explore Skills</a></li>
+                <li class="nav-item"><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link active" href="join.html">Join Us</a></li>
+            </ul>
+            <a href="join.html" class="btn btn-primary-custom">Get Started <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <section class="page-hero">
+        <div class="container text-center">
+            <span class="section-eyebrow">BE PART OF THE COMMUNITY</span>
+            <h1>Start Your <span>Skill Journey.</span></h1>
+            <p>Tell us what you know and what you would love to learn.</p>
+            <div class="breadcrumb-links"><a href="index.html">Home</a> <i class="bi bi-chevron-right"></i> Join Us</div>
+        </div>
+    </section>
+
+    <section class="join-section section-padding">
+        <div class="container">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-5">
+                    <span class="section-eyebrow">YOUR LEARNING JOURNEY STARTS HERE</span>
+                    <h2 class="join-title">Ready to share <span>your skills?</span></h2>
+                    <p class="join-description">Every great exchange starts with a simple introduction. Tell us what you can teach and what you want to learn.</p>
+
+                    <div class="join-benefit"><i class="bi bi-check-circle-fill"></i> Share knowledge you already have.</div>
+                    <div class="join-benefit"><i class="bi bi-check-circle-fill"></i> Discover new learning opportunities.</div>
+                    <div class="join-benefit"><i class="bi bi-check-circle-fill"></i> Take the first step towards growth.</div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="join-form-card">
+                        <div class="form-heading">
+                            <span class="form-heading-icon"><i class="bi bi-person-lines-fill"></i></span>
+                            <div><h3>Start your skill exchange</h3><p>Fill in your details below.</p></div>
+                        </div>
+
+                        <form id="swapForm">
+                            <div class="mb-4">
+                                <label for="studentName" class="form-label">Your Name</label>
+                                <input type="text" class="form-control custom-input" id="studentName" name="studentName" placeholder="Enter your full name" minlength="2" maxlength="60" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="teachSkill" class="form-label">What skill can you teach?</label>
+                                <input type="text" class="form-control custom-input" id="teachSkill" name="teachSkill" placeholder="e.g. Python, Graphic Design..." minlength="2" maxlength="80" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="learnSkill" class="form-label">What skill do you want to learn?</label>
+                                <input type="text" class="form-control custom-input" id="learnSkill" name="learnSkill" placeholder="e.g. Photography, Public Speaking..." minlength="2" maxlength="80" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-custom submit-btn">
+                                Submit Your Interest <i class="bi bi-arrow-right"></i>
+                            </button>
+
+                            <div id="formMessage" class="form-message" role="status" aria-live="polite" hidden></div>
+
+                            <p class="form-privacy">
+                                <i class="bi bi-shield-lock"></i>
+                                Demo form: your information is not stored or sent to a server.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section section-padding">
+        <div class="container">
+            <div class="section-heading text-center">
+                <span class="section-eyebrow">GOT QUESTIONS?</span>
+                <h2>Before you <span>get started.</span></h2>
+            </div>
+
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>Do I need to be an expert to teach? <i class="bi bi-plus-lg"></i></summary>
+                    <p>No. You can share knowledge and experience that you are comfortable teaching to someone else.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Does this form save my details? <i class="bi bi-plus-lg"></i></summary>
+                    <p>No. This demonstration validates the information in your browser but does not save or transmit it.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>What can I teach? <i class="bi bi-plus-lg"></i></summary>
+                    <p>You can introduce any skill you feel comfortable sharing, including technology, creative skills or personal development.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a class="navbar-brand brand-logo" href="index.html"><span class="brand-icon"><i class="bi bi-arrow-left-right"></i></span>Skill<span>Swap</span></a>
+                <p>Learn together. Share knowledge. Grow through meaningful connections.</p>
+            </div>
+            <div class="footer-links"><h4>Explore</h4><a href="skills.html">Explore Skills</a><a href="how-it-works.html">How It Works</a></div>
+            <div class="footer-links"><h4>Get Started</h4><a href="join.html">Join SkillSwap</a><a href="index.html">Home</a></div>
+        </div>
+        <div class="footer-bottom">
+            <p>© <span class="current-year"></span> SkillSwap. Built for collaborative learning.</p>
+            <a href="#top" class="back-to-top">Back to top <i class="bi bi-arrow-up"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/script.js"></script>
+</body>
+</html>

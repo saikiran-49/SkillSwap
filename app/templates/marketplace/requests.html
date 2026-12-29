@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block title %}My Exchange Requests | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+
+    <div class="mb-5">
+        <h1 class="fw-bold">My Exchange Requests</h1>
+        <p class="text-secondary">
+            Track the requests you send and manage requests from other students.
+        </p>
+    </div>
+
+    <!-- Requests received -->
+    <section class="mb-5">
+        <h3 class="fw-bold mb-3">Requests Received</h3>
+
+        {% if received_requests %}
+            <div class="row g-3">
+                {% for exchange_request in received_requests %}
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4">
+                            <div class="card-body p-4">
+
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <h5 class="fw-bold">
+                                        {{ exchange_request.listing.title }}
+                                    </h5>
+
+                                    {% if exchange_request.status == "completed" %}
+                                        <span class="badge text-bg-success">Completed</span>
+                                    {% elif exchange_request.status == "accepted" %}
+                                        <span class="badge text-bg-primary">Accepted</span>
+                                    {% elif exchange_request.status == "rejected" %}
+                                        <span class="badge text-bg-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">Pending</span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="text-secondary mb-2">
+                                    From: {{ exchange_request.sender.name }}
+                                </p>
+
+                                <p class="mb-3">
+                                    {{ exchange_request.message }}
+                                </p>
+
+                                {% if exchange_request.status == "pending" %}
+                                    <div class="d-flex gap-2">
+                                        <form method="POST"
+                                              action="{{ url_for('marketplace.respond_to_request', request_id=exchange_request.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="accept">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Accept
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('marketplace.respond_to_request', request_id=exchange_request.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+
+                                {% if exchange_request.status == "accepted" %}
+                                    <hr>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                        <h6 class="fw-bold mb-0">Session Scheduling</h6>
+
+                                        <a href="{{ url_for('marketplace.propose_session', request_id=exchange_request.id) }}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-calendar-plus"></i>
+                                            Propose Session
+                                        </a>
+                                    </div>
+
+                                    {% if exchange_request.sessions %}
+                                        {% for session in exchange_request.sessions %}
+                                            <div class="border rounded-3 p-3 mb-3">
+
+                                                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                                                    <strong>Session Proposal</strong>
+
+                                                    {% if session.status == "pending" %}
+                                                        <span class="badge text-bg-warning">Awaiting Response</span>
+                                                    {% elif session.status == "accepted" %}
+                                                        <span class="badge text-bg-success">Accepted</span>
+                                                    {% elif session.status == "rejected" %}
+                                                        <span class="badge text-bg-danger">Rejected</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <p class="mb-1">
+                                                    <strong>Proposed by:</strong>
+                                                    {{ session.proposer.name }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Date and Time:</strong>
+                                                    {{ session.scheduled_at.strftime("%d %b %Y, %I:%M %p") }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Meeting Type:</strong>
+                                                    {{ session.meeting_type|title }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Meeting Details:</strong>
+                                                    {{ session.meeting_details }}
+                                                </p>
+
+                                                {% if session.notes %}
+                                                    <p class="mb-2">
+                                                        <strong>Notes:</strong>
+                                                        {{ session.notes }}
+                                                    </p>
+                                                {% endif %}
+
+                                                {% if session.status == "pending" and session.proposed_by_id != current_user.id %}
+                                                    <div class="d-flex flex-wrap gap-2 mt-3">
+
+                                                        <form method="POST"
+                                                              action="{{ url_for('marketplace.respond_to_session', session_id=session.id) }}">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                            <input type="hidden" name="action" value="accept">
+
+                                                            <button type="submit" class="btn btn-success btn-sm">
+                                                                Accept Session
+                                                            </button>
+                                                        </form>
+
+                                                        <form method="POST"
+                                                              action="{{ url_for('marketplace.respond_to_session', session_id=session.id) }}">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                            <input type="hidden" name="action" value="reject">
+
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                                Reject Session
+                                                            </button>
+                                                        </form>
+
+                                                    </div>
+                                                {% elif session.status == "pending" %}
+                                                    <p class="text-secondary small mb-0 mt-2">
+                                                        Waiting for the other participant to respond.
+                                                    </p>
+                                                {% endif %}
+
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-secondary small mb-0">
+                                            No sessions proposed yet. Propose a session to plan your exchange.
+                                        </p>
+                                    {% endif %}
+
+                                    <hr>
+
+                                    <h6 class="fw-bold mb-3">Exchange Completion</h6>
+
+                                    <div class="mb-3">
+                                        {% if exchange_request.owner_confirmed %}
+                                            <p class="text-success mb-1">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                You confirmed completion.
+                                            </p>
+                                        {% else %}
+                                            <p class="text-secondary mb-1">
+                                                Waiting for your confirmation.
+                                            </p>
+                                        {% endif %}
+
+                                        {% if exchange_request.sender_confirmed %}
+                                            <p class="text-success mb-0">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Other participant confirmed completion.
+                                            </p>
+                                        {% else %}
+                                            <p class="text-secondary mb-0">
+                                                Waiting for the other participant.
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if not exchange_request.owner_confirmed %}
+                                        <form method="POST"
+                                              action="{{ url_for('marketplace.confirm_exchange_completion', request_id=exchange_request.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Confirm Completion
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if exchange_request.status == "completed" %}
+                                    <hr>
+
+                                    <p class="text-success fw-semibold mb-1">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Exchange completed successfully.
+                                    </p>
+
+                                    <p class="text-secondary small mb-0">
+                                        Both participants confirmed completion.
+                                        {% if exchange_request.completed_at %}
+                                            <br>
+                                            Completed on:
+                                            {{ exchange_request.completed_at.strftime("%d %b %Y, %I:%M %p") }}
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-light rounded-4 p-4 text-center">
+                <h5>No requests received yet</h5>
+                <p class="text-secondary mb-0">
+                    Requests from other students will appear here.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+    <hr class="my-5">
+
+    <!-- Requests sent -->
+    <section>
+        <h3 class="fw-bold mb-3">Requests Sent</h3>
+
+        {% if sent_requests %}
+            <div class="row g-3">
+                {% for exchange_request in sent_requests %}
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4">
+                            <div class="card-body p-4">
+
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <h5 class="fw-bold">
+                                        {{ exchange_request.listing.title }}
+                                    </h5>
+
+                                    {% if exchange_request.status == "completed" %}
+                                        <span class="badge text-bg-success">Completed</span>
+                                    {% elif exchange_request.status == "accepted" %}
+                                        <span class="badge text-bg-primary">Accepted</span>
+                                    {% elif exchange_request.status == "rejected" %}
+                                        <span class="badge text-bg-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">Pending</span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="text-secondary mb-2">
+                                    Listing owner: {{ exchange_request.listing.owner.name }}
+                                </p>
+
+                                <p class="mb-0">
+                                    {{ exchange_request.message }}
+                                </p>
+
+                                {% if exchange_request.status == "accepted" %}
+                                    <hr>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                        <h6 class="fw-bold mb-0">Session Scheduling</h6>
+
+                                        <a href="{{ url_for('marketplace.propose_session', request_id=exchange_request.id) }}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-calendar-plus"></i>
+                                            Propose Session
+                                        </a>
+                                    </div>
+
+                                    {% if exchange_request.sessions %}
+                                        {% for session in exchange_request.sessions %}
+                                            <div class="border rounded-3 p-3 mb-3">
+
+                                                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                                                    <strong>Session Proposal</strong>
+
+                                                    {% if session.status == "pending" %}
+                                                        <span class="badge text-bg-warning">Awaiting Response</span>
+                                                    {% elif session.status == "accepted" %}
+                                                        <span class="badge text-bg-success">Accepted</span>
+                                                    {% elif session.status == "rejected" %}
+                                                        <span class="badge text-bg-danger">Rejected</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <p class="mb-1">
+                                                    <strong>Proposed by:</strong>
+                                                    {{ session.proposer.name }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Date and Time:</strong>
+                                                    {{ session.scheduled_at.strftime("%d %b %Y, %I:%M %p") }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Meeting Type:</strong>
+                                                    {{ session.meeting_type|title }}
+                                                </p>
+
+                                                <p class="mb-1">
+                                                    <strong>Meeting Details:</strong>
+                                                    {{ session.meeting_details }}
+                                                </p>
+
+                                                {% if session.notes %}
+                                                    <p class="mb-2">
+                                                        <strong>Notes:</strong>
+                                                        {{ session.notes }}
+                                                    </p>
+                                                {% endif %}
+
+                                                {% if session.status == "pending" and session.proposed_by_id != current_user.id %}
+                                                    <div class="d-flex flex-wrap gap-2 mt-3">
+
+                                                        <form method="POST"
+                                                              action="{{ url_for('marketplace.respond_to_session', session_id=session.id) }}">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                            <input type="hidden" name="action" value="accept">
+
+                                                            <button type="submit" class="btn btn-success btn-sm">
+                                                                Accept Session
+                                                            </button>
+                                                        </form>
+
+                                                        <form method="POST"
+                                                              action="{{ url_for('marketplace.respond_to_session', session_id=session.id) }}">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                            <input type="hidden" name="action" value="reject">
+
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                                Reject Session
+                                                            </button>
+                                                        </form>
+
+                                                    </div>
+                                                {% elif session.status == "pending" %}
+                                                    <p class="text-secondary small mb-0 mt-2">
+                                                        Waiting for the other participant to respond.
+                                                    </p>
+                                                {% endif %}
+
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-secondary small mb-0">
+                                            No sessions proposed yet. Propose a session to plan your exchange.
+                                        </p>
+                                    {% endif %}
+
+                                    <hr>
+
+                                    <h6 class="fw-bold mb-3">Exchange Completion</h6>
+
+                                    <div class="mb-3">
+                                        {% if exchange_request.sender_confirmed %}
+                                            <p class="text-success mb-1">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                You confirmed completion.
+                                            </p>
+                                        {% else %}
+                                            <p class="text-secondary mb-1">
+                                                Waiting for your confirmation.
+                                            </p>
+                                        {% endif %}
+
+                                        {% if exchange_request.owner_confirmed %}
+                                            <p class="text-success mb-0">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Listing owner confirmed completion.
+                                            </p>
+                                        {% else %}
+                                            <p class="text-secondary mb-0">
+                                                Waiting for the listing owner.
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if not exchange_request.sender_confirmed %}
+                                        <form method="POST"
+                                              action="{{ url_for('marketplace.confirm_exchange_completion', request_id=exchange_request.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Confirm Completion
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if exchange_request.status == "completed" %}
+                                    <hr>
+
+                                    <p class="text-success fw-semibold mb-1">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Exchange completed successfully.
+                                    </p>
+
+                                    <p class="text-secondary small mb-0">
+                                        Both participants confirmed completion.
+                                        {% if exchange_request.completed_at %}
+                                            <br>
+                                            Completed on:
+                                            {{ exchange_request.completed_at.strftime("%d %b %Y, %I:%M %p") }}
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-light rounded-4 p-4 text-center">
+                <h5>You haven't sent any requests</h5>
+                <p class="text-secondary mb-3">
+                    Explore available skills and find your learning partner.
+                </p>
+                <a href="{{ url_for('marketplace.explore') }}" class="btn btn-primary">
+                    Explore Skills
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+</main>
+{% endblock %}

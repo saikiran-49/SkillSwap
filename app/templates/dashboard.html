@@ -1,0 +1,423 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | SkillSwap{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: #f7f9fc;
+    }
+
+    .dashboard-heading {
+        font-weight: 800;
+        color: #14213d;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e6eaf0;
+        border-radius: 16px;
+        padding: 25px;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(20, 33, 61, 0.07);
+    }
+
+    .dashboard-number {
+        font-size: 36px;
+        font-weight: 800;
+        color: #315efb;
+        margin: 12px 0 4px;
+    }
+
+    .dashboard-label {
+        color: #697586;
+        font-size: 14px;
+    }
+
+    .dashboard-section {
+        background: #fff;
+        border: 1px solid #e6eaf0;
+        border-radius: 16px;
+        padding: 25px;
+    }
+
+    .dashboard-icon {
+        font-size: 25px;
+    }
+
+    .empty-state {
+        padding: 28px 10px;
+        text-align: center;
+        color: #697586;
+    }
+
+    .status-badge {
+        text-transform: capitalize;
+    }
+
+    .activity-item:last-child {
+        border-bottom: 0 !important;
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-card,
+        .dashboard-section {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+
+    <!-- Dashboard heading -->
+    <div class="mb-5">
+        <p class="eyebrow">YOUR SPACE</p>
+
+        <h1 class="dashboard-heading">
+            Welcome, {{ current_user.name }}
+        </h1>
+
+        <p class="text-secondary">
+            Manage your skills, discover opportunities and track your exchanges.
+        </p>
+    </div>
+
+    <!-- Listing statistics -->
+    <h5 class="fw-bold mb-3">My Listings</h5>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📚</div>
+                <div class="dashboard-number">{{ my_listings }}</div>
+                <div class="dashboard-label">Total listings</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🟢</div>
+                <div class="dashboard-number">{{ active_listings }}</div>
+                <div class="dashboard-label">Active listings</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Exchange statistics -->
+    <h5 class="fw-bold mb-3">My Exchanges</h5>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📤</div>
+                <div class="dashboard-number">{{ sent_requests }}</div>
+                <div class="dashboard-label">Sent requests</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📥</div>
+                <div class="dashboard-number">{{ received_requests }}</div>
+                <div class="dashboard-label">Received requests</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">⏳</div>
+                <div class="dashboard-number">{{ pending_exchanges }}</div>
+                <div class="dashboard-label">Pending exchanges</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🤝</div>
+                <div class="dashboard-number">{{ accepted_exchanges }}</div>
+                <div class="dashboard-label">Accepted exchanges</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">✅</div>
+                <div class="dashboard-number">{{ completed_exchanges }}</div>
+                <div class="dashboard-label">Completed exchanges</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick actions -->
+    <div class="dashboard-section mb-4">
+
+        <h4 class="fw-bold mb-3">Quick actions</h4>
+
+        <div class="d-flex flex-wrap gap-3">
+
+            <a href="{{ url_for('marketplace.explore') }}"
+               class="btn btn-primary">
+                Explore Skills
+            </a>
+
+            <a href="{{ url_for('main.profile') }}"
+               class="btn btn-outline-primary">
+                My Profile
+            </a>
+
+            <a href="{{ url_for('marketplace.create_listing') }}"
+               class="btn btn-outline-dark">
+                Create Exchange
+            </a>
+
+            <a href="{{ url_for('marketplace.my_requests') }}"
+               class="btn btn-outline-success">
+                Manage Exchange Requests
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Recent activity -->
+    <div class="row g-4">
+
+        <!-- Recent listings -->
+        <div class="col-lg-4">
+
+            <div class="dashboard-section h-100">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">My Recent Listings</h4>
+
+                    <span class="text-secondary small">
+                        {{ my_listings }} total
+                    </span>
+                </div>
+
+                {% if recent_listings %}
+
+                    {% for listing in recent_listings %}
+
+                        <div class="border-bottom py-3 activity-item">
+
+                            <h6 class="fw-bold">
+                                {{ listing.title }}
+                            </h6>
+
+                            <p class="text-secondary small mb-2">
+                                Teach: {{ listing.teach_skill.name }}
+                                <br>
+                                Learn: {{ listing.learn_skill.name }}
+                            </p>
+
+                            {% if listing.status == "active" %}
+                                <span class="badge text-bg-success status-badge">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary status-badge">
+                                    {{ listing.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="fs-1 mb-2">📖</div>
+
+                        <h6 class="fw-bold">No listings yet</h6>
+
+                        <p class="small">
+                            Publish your first skill exchange to get started.
+                        </p>
+
+                        <a href="{{ url_for('marketplace.create_listing') }}"
+                           class="btn btn-primary btn-sm">
+                            Create Listing
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Recent received requests -->
+        <div class="col-lg-4">
+
+            <div class="dashboard-section h-100">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">Requests Received</h4>
+
+                    <span class="text-secondary small">
+                        {{ received_requests }} total
+                    </span>
+                </div>
+
+                {% if recent_requests %}
+
+                    {% for exchange_request in recent_requests %}
+
+                        <div class="border-bottom py-3 activity-item">
+
+                            <h6 class="fw-bold">
+                                {{ exchange_request.listing.title }}
+                            </h6>
+
+                            <p class="text-secondary small mb-2">
+                                From: {{ exchange_request.sender.name }}
+                            </p>
+
+                            {% if exchange_request.status == "pending" %}
+                                <span class="badge text-bg-warning status-badge">
+                                    Pending
+                                </span>
+                            {% elif exchange_request.status == "accepted" %}
+                                <span class="badge text-bg-primary status-badge">
+                                    Accepted
+                                </span>
+                            {% elif exchange_request.status == "completed" %}
+                                <span class="badge text-bg-success status-badge">
+                                    Completed
+                                </span>
+                            {% elif exchange_request.status == "rejected" %}
+                                <span class="badge text-bg-danger status-badge">
+                                    Rejected
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary status-badge">
+                                    {{ exchange_request.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    <a href="{{ url_for('marketplace.my_requests') }}"
+                       class="btn btn-outline-primary btn-sm mt-3">
+                        View All Requests
+                    </a>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="fs-1 mb-2">📬</div>
+
+                        <h6 class="fw-bold">No requests received</h6>
+
+                        <p class="small">
+                            Requests from other students will appear here.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Recent sent requests -->
+        <div class="col-lg-4">
+
+            <div class="dashboard-section h-100">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">Requests Sent</h4>
+
+                    <span class="text-secondary small">
+                        {{ sent_requests }} total
+                    </span>
+                </div>
+
+                {% if recent_sent_requests %}
+
+                    {% for exchange_request in recent_sent_requests %}
+
+                        <div class="border-bottom py-3 activity-item">
+
+                            <h6 class="fw-bold">
+                                {{ exchange_request.listing.title }}
+                            </h6>
+
+                            <p class="text-secondary small mb-2">
+                                To: {{ exchange_request.listing.owner.name }}
+                            </p>
+
+                            {% if exchange_request.status == "pending" %}
+                                <span class="badge text-bg-warning status-badge">
+                                    Pending
+                                </span>
+                            {% elif exchange_request.status == "accepted" %}
+                                <span class="badge text-bg-primary status-badge">
+                                    Accepted
+                                </span>
+                            {% elif exchange_request.status == "completed" %}
+                                <span class="badge text-bg-success status-badge">
+                                    Completed
+                                </span>
+                            {% elif exchange_request.status == "rejected" %}
+                                <span class="badge text-bg-danger status-badge">
+                                    Rejected
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary status-badge">
+                                    {{ exchange_request.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    <a href="{{ url_for('marketplace.my_requests') }}"
+                       class="btn btn-outline-primary btn-sm mt-3">
+                        View All Requests
+                    </a>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="fs-1 mb-2">📤</div>
+
+                        <h6 class="fw-bold">No requests sent</h6>
+
+                        <p class="small">
+                            Requests you send to other students will appear here.
+                        </p>
+
+                        <a href="{{ url_for('marketplace.explore') }}"
+                           class="btn btn-primary btn-sm">
+                            Explore Skills
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+{% endblock %}

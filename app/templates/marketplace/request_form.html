@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}Request Skill Exchange | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <a href="{{ url_for('marketplace.explore') }}"
+               class="text-decoration-none">
+                ← Back to Explore
+            </a>
+
+            <div class="card border-0 shadow-sm rounded-4 mt-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="fw-bold mb-2">Request Skill Exchange</h2>
+                    <p class="text-secondary mb-4">
+                        Send a request to connect with this student and exchange skills.
+                    </p>
+
+                    <div class="bg-light rounded-3 p-3 mb-4">
+                        <h5 class="fw-bold">{{ listing.title }}</h5>
+                        <p class="mb-1">
+                            <strong>Student:</strong> {{ listing.owner.name }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Can teach:</strong>
+                            {{ listing.teach_skill.name }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Wants to learn:</strong>
+                            {{ listing.learn_skill.name }}
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            {{ form.message.label(class="form-label fw-semibold") }}
+
+                            {{ form.message(
+                                class="form-control",
+                                rows="5",
+                                placeholder="Introduce yourself and explain why you are interested in this skill exchange."
+                            ) }}
+
+                            {% for error in form.message.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            {{ form.submit(class="btn btn-primary px-4") }}
+
+                            <a href="{{ url_for('marketplace.explore') }}"
+                               class="btn btn-outline-secondary px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

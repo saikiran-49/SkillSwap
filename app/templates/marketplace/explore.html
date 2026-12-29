@@ -1,0 +1,265 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Skills | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+
+    <div class="mb-4">
+        <p class="eyebrow">SKILL DISCOVERY</p>
+        <h1 class="fw-bold">Explore skills</h1>
+        <p class="text-secondary">
+            Discover something you want to learn and share something you know.
+        </p>
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('marketplace.explore') }}"
+          class="row g-3 mb-5">
+
+        <div class="col-md-7">
+            <input type="search"
+                   name="q"
+                   class="form-control form-control-lg"
+                   placeholder="Search Python, UI/UX, Excel..."
+                   value="{{ search_query }}">
+        </div>
+
+        <div class="col-md-3">
+            <select name="category" class="form-select form-select-lg">
+                <option value="">All categories</option>
+
+                {% for category in categories %}
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+                Search
+            </button>
+        </div>
+
+    </form>
+
+    <!-- STUDENT EXCHANGE LISTINGS -->
+
+    <section class="mb-5">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+            <div>
+                <p class="eyebrow mb-2">COMMUNITY MARKETPLACE</p>
+                <h2 class="fw-bold mb-1">Student exchange opportunities</h2>
+                <p class="text-secondary mb-0">
+                    Find students who can teach what you want to learn.
+                </p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('marketplace.create_listing') }}"
+                   class="btn btn-primary">
+                    + Post an exchange
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-primary">
+                    Login to post
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for listing in listings %}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="bg-white border rounded-4 p-4 h-100 shadow-sm">
+
+                        <div class="d-flex align-items-center gap-2 mb-3">
+
+                            {% if listing.owner.profile_image %}
+                                <img
+                                    src="{{ url_for('static', filename='uploads/profiles/' ~ listing.owner.profile_image) }}"
+                                    alt="{{ listing.owner.name }}"
+                                    class="rounded-circle"
+                                    style="width:44px;height:44px;object-fit:cover;"
+                                >
+                            {% else %}
+                                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                     style="width:44px;height:44px;background:#e8edff;color:#315efb;font-weight:800;">
+                                    {{ listing.owner.name[0]|upper }}
+                                </div>
+                            {% endif %}
+
+                            <div>
+                                <a class="fw-semibold text-decoration-none text-dark"
+                                   href="{{ url_for('main.public_profile', user_id=listing.owner.id) }}">
+                                    {{ listing.owner.name }}
+                                </a>
+                                <div class="small text-secondary">
+                                    Student member
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <h5 class="fw-bold mb-3">
+                            {{ listing.title }}
+                        </h5>
+
+                        <div class="p-3 rounded-3 mb-3"
+                             style="background:#f5f7ff;">
+
+                            <div class="small text-secondary mb-1">
+                                CAN TEACH
+                            </div>
+
+                            <div class="fw-bold">
+                                {{ listing.teach_skill.name }}
+                            </div>
+
+                            <div class="text-center text-primary my-2">
+                                ↕
+                            </div>
+
+                            <div class="small text-secondary mb-1">
+                                WANTS TO LEARN
+                            </div>
+
+                            <div class="fw-bold">
+                                {{ listing.learn_skill.name }}
+                            </div>
+
+                        </div>
+
+                        <p class="text-secondary">
+                            {{ listing.description|truncate(140) }}
+                        </p>
+
+                        {% if listing.availability %}
+                            <p class="small text-secondary">
+                                <strong>Availability:</strong>
+                                {{ listing.availability }}
+                            </p>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+
+                            <span class="badge text-bg-success">
+                                Active
+                            </span>
+
+                            <a href="{{ url_for('main.public_profile', user_id=listing.owner.id) }}"
+                               class="text-primary fw-semibold text-decoration-none">
+                                View profile →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="col-12">
+                    <div class="bg-white border rounded-4 text-center p-5">
+
+                        <div class="fs-1 mb-3">🤝</div>
+
+                        <h5 class="fw-bold">
+                            No student exchanges published yet
+                        </h5>
+
+                        <p class="text-secondary">
+                            Be one of the first students to share a skill exchange.
+                        </p>
+
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('marketplace.create_listing') }}"
+                               class="btn btn-primary">
+                                Create your first exchange
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.register') }}"
+                               class="btn btn-primary">
+                                Join SkillSwap
+                            </a>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <hr class="my-5">
+
+    <!-- SKILL CATALOGUE -->
+
+    <section>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Browse skill categories</h2>
+            <span class="text-secondary">
+                {{ skills|length }} skills found
+            </span>
+        </div>
+
+        <div class="row g-4">
+
+            {% for skill in skills %}
+
+                <div class="col-sm-6 col-lg-4">
+
+                    <a href="{{ url_for('marketplace.skill_detail', skill_id=skill.id) }}"
+                       class="skill-card h-100">
+
+                        <span class="badge text-bg-light mb-3">
+                            {{ skill.category }}
+                        </span>
+
+                        <h3>{{ skill.name }}</h3>
+
+                        <p>{{ skill.description }}</p>
+
+                        <span>Explore skill →</span>
+
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="col-12">
+                    <div class="p-5 text-center border rounded-4 bg-white">
+                        <h4>No skills found</h4>
+                        <p class="text-secondary">
+                            Try another search or category.
+                        </p>
+                        <a href="{{ url_for('marketplace.explore') }}"
+                           class="btn btn-outline-primary">
+                            Clear filters
+                        </a>
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+{% endblock %}

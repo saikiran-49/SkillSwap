@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+
+                <p class="eyebrow">SKILL EXCHANGE</p>
+
+                <h1 class="fw-bold mb-2">{{ page_title }}</h1>
+
+                <p class="text-secondary mb-4">
+                    {{ page_description }}
+                </p>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        {{ form.title.label(class="form-label fw-semibold") }}
+
+                        {{ form.title(
+                            class="form-control form-control-lg",
+                            placeholder="Example: Python for UI/UX Design"
+                        ) }}
+
+                        {% for error in form.title.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6">
+                            {{ form.teach_skill_id.label(class="form-label fw-semibold") }}
+
+                            {{ form.teach_skill_id(class="form-select form-select-lg") }}
+
+                            {% for error in form.teach_skill_id.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.learn_skill_id.label(class="form-label fw-semibold") }}
+
+                            {{ form.learn_skill_id(class="form-select form-select-lg") }}
+
+                            {% for error in form.learn_skill_id.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.description.label(class="form-label fw-semibold") }}
+
+                        {{ form.description(
+                            class="form-control",
+                            rows="5",
+                            placeholder="Explain what you can teach, your experience and what you hope to learn..."
+                        ) }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.availability.label(class="form-label fw-semibold") }}
+
+                        {{ form.availability(
+                            class="form-control form-control-lg",
+                            placeholder="Example: Weekends, evenings, flexible"
+                        ) }}
+
+                        {% for error in form.availability.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3">
+
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            {{ button_text }}
+                        </button>
+
+                        <a href="{{ url_for('main.profile') }}"
+                           class="btn btn-outline-secondary btn-lg">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+{% endblock %}

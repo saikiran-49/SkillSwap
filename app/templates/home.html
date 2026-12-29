@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}SkillSwap | Exchange Skills, Grow Together{% endblock %}
+{% block content %}
+<main>
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">LEARN TOGETHER. GROW TOGETHER.</p>
+            {% if current_user.is_authenticated %}
+                <h1>Welcome back,<br><span>{{ current_user.name }}.</span></h1>
+                <p class="hero-description">Ready to share your knowledge and discover something new? Your next skill exchange starts here.</p>
+            {% else %}
+                <h1>Your skills have value.<br><span>Exchange them.</span></h1>
+                <p class="hero-description">Teach what you know. Learn what you don't. Connect with students and exchange knowledge without exchanging money.</p>
+            {% endif %}
+            <div class="hero-actions">
+                <a href="{{ url_for('marketplace.explore') }}" class="btn btn-primary btn-lg">Explore skills</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-dark btn-lg">Go to dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-dark btn-lg">Join SkillSwap</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    <section class="container py-5">
+        <div class="section-heading">
+            <p class="eyebrow">DISCOVER</p>
+            <h2>Explore what you can exchange</h2>
+            <p>Find skills you want to learn and share the knowledge you already have.</p>
+        </div>
+        <div class="row g-4 mt-3">
+            <div class="col-md-4"><a href="{{ url_for('marketplace.explore', category='Programming') }}" class="skill-card"><div class="skill-icon">⌨️</div><h3>Programming</h3><p>Python, Java, C, JavaScript and problem-solving.</p><span>Explore skills →</span></a></div>
+            <div class="col-md-4"><a href="{{ url_for('marketplace.explore', category='Design') }}" class="skill-card"><div class="skill-icon">🎨</div><h3>Design</h3><p>UI/UX, Figma, graphic design and creative skills.</p><span>Explore skills →</span></a></div>
+            <div class="col-md-4"><a href="{{ url_for('marketplace.explore', category='Creative Arts') }}" class="skill-card"><div class="skill-icon">🎬</div><h3>Creative Arts</h3><p>Video editing, photography and animation.</p><span>Explore skills →</span></a></div>
+        </div>
+        <div class="text-center mt-5"><a href="{{ url_for('marketplace.explore') }}" class="btn btn-outline-primary btn-lg">View all skills</a></div>
+    </section>
+</main>
+{% endblock %}

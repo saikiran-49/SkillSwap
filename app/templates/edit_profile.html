@@ -1,0 +1,222 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Profile | SkillSwap{% endblock %}
+
+{% block content %}
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+
+                <p class="eyebrow">PERSONAL INFORMATION</p>
+
+                <h1 class="fw-bold mb-2">Edit your profile</h1>
+
+                <p class="text-secondary mb-4">
+                    Help other students learn more about you.
+                </p>
+
+                <form method="POST"
+                      enctype="multipart/form-data">
+
+                    {{ form.hidden_tag() }}
+
+                    <!-- Profile picture -->
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Profile picture
+                        </label>
+
+                        <div class="d-flex align-items-center gap-4 flex-wrap">
+
+                            <div>
+                                {% if current_user.profile_image %}
+                                    <img
+                                        id="profilePreview"
+                                        src="{{ url_for('static', filename='uploads/profiles/' ~ current_user.profile_image) }}"
+                                        alt="Profile picture"
+                                        class="rounded-circle border"
+                                        style="width:120px;height:120px;object-fit:cover;"
+                                    >
+                                {% else %}
+                                    <div
+                                        id="defaultAvatar"
+                                        class="rounded-circle d-flex align-items-center justify-content-center"
+                                        style="width:120px;height:120px;background:#e9ecff;color:#365cf5;font-size:42px;font-weight:700;"
+                                    >
+                                        {{ current_user.name[0]|upper }}
+                                    </div>
+
+                                    <img
+                                        id="profilePreview"
+                                        src=""
+                                        alt="Profile preview"
+                                        class="rounded-circle border d-none"
+                                        style="width:120px;height:120px;object-fit:cover;"
+                                    >
+                                {% endif %}
+                            </div>
+
+                            <div class="flex-grow-1">
+
+                                {{ form.profile_image(
+                                    class="form-control",
+                                    id="profileImageInput",
+                                    accept=".jpg,.jpeg,.png,.webp"
+                                ) }}
+
+                                <div class="form-text mt-2">
+                                    JPG, JPEG, PNG or WEBP. Maximum size: 5 MB.
+                                </div>
+
+                                {% for error in form.profile_image.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Full name -->
+                    <div class="mb-4">
+
+                        {{ form.name.label(class="form-label fw-semibold") }}
+
+                        {{ form.name(
+                            class="form-control form-control-lg",
+                            placeholder="Your full name"
+                        ) }}
+
+                        {% for error in form.name.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Location -->
+                    <div class="mb-4">
+
+                        {{ form.location.label(class="form-label fw-semibold") }}
+
+                        {{ form.location(
+                            class="form-control form-control-lg",
+                            placeholder="City, State"
+                        ) }}
+
+                        {% for error in form.location.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Bio -->
+                    <div class="mb-4">
+
+                        {{ form.bio.label(class="form-label fw-semibold") }}
+
+                        {{ form.bio(
+                            class="form-control",
+                            rows="5",
+                            placeholder="Tell other students about yourself, your interests and what you enjoy learning..."
+                        ) }}
+
+                        <div class="form-text">
+                            Maximum 500 characters.
+                        </div>
+
+                        {% for error in form.bio.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-3 flex-wrap">
+
+                        <button type="submit"
+                                class="btn btn-primary btn-lg">
+                            Save changes
+                        </button>
+
+                        <a href="{{ url_for('main.profile') }}"
+                           class="btn btn-outline-secondary btn-lg">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input = document.getElementById("profileImageInput");
+    const preview = document.getElementById("profilePreview");
+    const defaultAvatar = document.getElementById("defaultAvatar");
+
+    if (!input || !preview) return;
+
+    input.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, PNG or WEBP image.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must not exceed 5 MB.");
+            this.value = "";
+            return;
+        }
+
+        const imageURL = URL.createObjectURL(file);
+
+        preview.src = imageURL;
+        preview.classList.remove("d-none");
+
+        if (defaultAvatar) {
+            defaultAvatar.classList.add("d-none");
+        }
+
+        preview.onload = function () {
+            URL.revokeObjectURL(imageURL);
+        };
+
+    });
+
+});
+</script>
+
+{% endblock %}
